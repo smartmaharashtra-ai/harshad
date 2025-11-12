@@ -1,0 +1,39 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import statsmodels.api as sm
+
+# 1. Load data
+df_income = pd.read_csv("state_percapita_nsdp.csv")  # columns: State, Year, PerCapitaNSDP
+df_sdg   = pd.read_csv("state_sdg_index_2023_24.csv") # columns: State, SDG_Score
+
+# 2. Merge for cross-section (e.g., Year=2022-23)
+df = df_income[df_income.Year==2022-23].merge(df_sdg, on="State")
+
+# 3. Create variables
+df["lnNSDP"] = np.log(df.PerCapitaNSDP)
+
+# 4. Simple regression: SDG on lnNSDP
+X1 = sm.add_constant(df["lnNSDP"])
+model1 = sm.OLS(df["SDG_Score"], X1).fit()
+print(model1.summary())
+
+# 5. Extended regression with inequality (if Gini data available)
+# df["Gini"] = … # merge Gini
+X2 = sm.add_constant(df[["lnNSDP","Gini"]])
+model2 = sm.OLS(df["SDG_Score"], X2).fit()
+print(model2.summary())
+
+# 6. Scatterplot
+plt.scatter(df["lnNSDP"], df["SDG_Score"])
+plt.xlabel("ln(Per Capita NSDP)")
+plt.ylabel("SDG Index Score")
+plt.title("ln(NSDP) vs SDG Score – Indian States 2022-23")
+plt.show()
+
+# 7. Histogram of Per Capita NSDP
+plt.hist(df["PerCapitaNSDP"], bins=10)
+plt.xlabel("Per Capita NSDP (₹)")
+plt.ylabel("Number of States")
+plt.title("Distribution of Per Capita NSDP (2022-23)")
+plt.show()
